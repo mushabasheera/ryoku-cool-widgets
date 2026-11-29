@@ -1,0 +1,156 @@
+{
+  "id": "cool-screentime",
+  "name": "Screen Time",
+  "version": "1.3.0",
+  "author": "mushabasheera <77835843+mushabasheera@users.noreply.github.com>",
+  "description": "A screen time face. Click it to page through today, your top apps and the last 7 days.",
+  "license": "MIT",
+  "official": false,
+  "hosts": [
+    "desktopWidget"
+  ],
+  "entryPoints": {
+    "main": "service/Main.qml",
+    "content": "content/Widget.qml"
+  },
+  "files": [
+    "bin/screentime",
+    "content/GlassFace.qml",
+    "content/GlassBackdrop.qml",
+    "content/FaceText.qml",
+    "content/Figure.qml",
+    "content/Glyph.qml",
+    "content/FaceHeader.qml"
+  ],
+  "capabilities": {
+    "densities": [
+      "compact",
+      "full"
+    ],
+    "colors": true
+  },
+  "defaults": {
+    "host": "desktopWidget",
+    "label": "Screen Time",
+    "desktopWidget": {
+      "bg": "none"
+    }
+  },
+  "dependencies": {
+    "commands": [
+      "python3",
+      "flatpak"
+    ]
+  },
+  "metadata": {
+    "settings": [
+      {
+        "key": "monitor",
+        "type": "choice",
+        "label": "Show on",
+        "group": "Layout",
+        "default": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "All monitors"
+          },
+          {
+            "value": "1",
+            "label": "Monitor 1 (leftmost)"
+          },
+          {
+            "value": "2",
+            "label": "Monitor 2"
+          },
+          {
+            "value": "3",
+            "label": "Monitor 3"
+          }
+        ]
+      },
+      {
+        "key": "size",
+        "type": "choice",
+        "label": "Size",
+        "group": "Layout",
+        "default": "medium",
+        "options": [
+          {
+            "value": "small",
+            "label": "Small"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "large",
+            "label": "Large"
+          }
+        ]
+      },
+      {
+        "key": "style",
+        "type": "choice",
+        "label": "Material",
+        "group": "Look",
+        "default": "glass",
+        "options": [
+          {
+            "value": "glass",
+            "label": "Glass"
+          },
+          {
+            "value": "clear",
+            "label": "Clear"
+          }
+        ]
+      },
+      {
+        "key": "tint",
+        "type": "choice",
+        "label": "Tint colour",
+        "group": "Look",
+        "default": "theme",
+        "options": [
+          {
+            "value": "theme",
+            "label": "Theme"
+          },
+          {
+            "value": "iris",
+            "label": "Midnight"
+          }
+        ]
+      },
+      {
+        "key": "plate",
+        "type": "slider",
+        "label": "Glass tint",
+        "group": "Look",
+        "default": 0.26,
+        "min": 0,
+        "max": 0.8,
+        "decimals": 2
+      },
+      {
+        "key": "radius",
+        "type": "slider",
+        "label": "Corners",
+        "group": "Look",
+        "default": 30,
+        "min": 0,
+        "max": 40,
+        "decimals": 0
+      },
+      {
+        "key": "blur",
+        "type": "toggle",
+        "label": "Blur behind",
+        "group": "Look",
+        "default": true
+      }
+    ]
+  }
+}
