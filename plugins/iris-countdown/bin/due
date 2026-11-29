@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# Open Errands tasks that have a due date (DUE), from Errands' calendar files. Read only.
+# Prints JSON: {"items": [{"title","when","allDay","list"}]}
+import glob, json, os, re
+from datetime import datetime, time, timezone
+
+ROOT = os.path.expanduser("~/.var/app/io.github.mrvladus.List/data/errands/calendars")
+LOCAL = datetime.now().astimezone().tzinfo
+
+def unfold(text):
+    out = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if line[:1] in (" ", "\t") and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+def when(key, v):
+    v = v.strip()
+    if "VALUE=DATE" in key or re.fullmatch(r"\d{8}", v):
+        return datetime.combine(datetime.strptime(v[:8], "%Y%m%d").date(), time(23, 59), LOCAL), True
+    if v.endswith("Z"):
+        return datetime.strptime(v, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(LOCAL), False
+    return datetime.strptime(v[:15], "%Y%m%dT%H%M%S").replace(tzinfo=LOCAL), False
+
+items = []
+for path in glob.glob(os.path.join(ROOT, "*.ics")):
+    try:
+        lines = unfold(open(path, encoding="utf-8", errors="replace").read())
+    except OSError:
+        continue
+    listname, cur = "", None
+    for line in lines:
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        name = key.split(";", 1)[0].upper()
+        if name == "X-WR-CALNAME" and cur is None:
+            listname = value.strip()
+        elif name == "X-ERRANDS-DELETED" and cur is None and value.strip().lower() in ("1", "true"):
+            break
+        elif name == "BEGIN" and value.strip() == "VTODO":
+            cur = {}
+        elif name == "END" and value.strip() == "VTODO" and cur is not None:
+            if "due" in cur and cur.get("status") != "COMPLETED" and not cur.get("deleted"):
+                items.append({"title": cur.get("title", "(No title)"), "when": cur["due"].isoformat(),
+                              "allDay": cur["allDay"], "list": listname})
+            cur = None
+        elif cur is not None:
+            if name == "SUMMARY":
+                cur["title"] = value.replace("\\,", ",").replace(r"\;", ";").replace("\\n", " ").strip()
+            elif name == "DUE":
+                try:
+                    cur["due"], cur["allDay"] = when(key, value)
+                except ValueError:
+                    pass
+            elif name == "STATUS":
+                cur["status"] = value.strip().upper()
+            elif name == "X-ERRANDS-DELETED":
+                cur["deleted"] = value.strip().lower() in ("1", "true")
+items.sort(key=lambda i: i["when"])
+print(json.dumps({"items": items}))

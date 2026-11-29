@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# errands-set-done <file.ics> <task-uid> <1|0>
+# Marks one Errands task done (1) or open (0). Errands keeps its lists in memory
+# and does not watch the files, so it is stopped first, the file is edited
+# atomically, and Errands is reopened as it was: with its window if that was open,
+# in the background (no window) if it was only running there.
+set -euo pipefail
+file="$1"; uid="$2"; done="$3"
+app=io.github.mrvladus.List
+base="${HOME}/.var/app/${app}/data/errands/calendars"
+case "$(realpath -m "$file")" in "$base"/*.ics) ;; *) echo "refusing: not an Errands list" >&2; exit 2 ;; esac
+[[ "$done" == 0 || "$done" == 1 ]] || { echo "done must be 0 or 1" >&2; exit 2; }
+[[ "$uid" =~ ^[A-Za-z0-9@._-]+$ ]] || { echo "bad uid" >&2; exit 2; }
+
+running=0; window=0
+flatpak ps --columns=application 2>/dev/null | grep -qx "$app" && running=1
+if command -v hyprctl >/dev/null && hyprctl clients -j 2>/dev/null | grep -q "\"class\": \"$app\""; then window=1; fi
+
+if (( running )); then
+  flatpak kill "$app" 2>/dev/null || true
+  for _ in $(seq 1 50); do flatpak ps --columns=application 2>/dev/null | grep -qx "$app" || break; sleep 0.1; done
+fi
+
+now="$(date -u +%Y%m%dT%H%M%SZ)"
+tmp="$(mktemp "${file}.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+# Line endings: keep whatever the file uses (strip CR to match, put it back).
+awk -v uid="$uid" -v done="$done" -v now="$now" '
+  { cr = sub(/\r$/, ""); eol = cr ? "\r" : "" }
+  /^BEGIN:VTODO$/ { intodo = 1; hit = 0; buf = ""; }
+  intodo {
+    if ($0 == "UID:" uid) hit = 1
+    if ($0 == "END:VTODO") {
+      n = split(buf, lines, "\n")
+      for (i = 1; i < n; i++) {
+        l = lines[i]
+        if (hit && (l ~ /^STATUS[:;]/ || l ~ /^COMPLETED[:;]/ || l ~ /^PERCENT-COMPLETE[:;]/)) continue
+        if (hit && l ~ /^LAST-MODIFIED[:;]/) { print "LAST-MODIFIED:" now eol; continue }
+        print l eol
+      }
+      if (hit) {
+        if (done == 1) { print "STATUS:COMPLETED" eol; print "COMPLETED:" now eol; print "PERCENT-COMPLETE:100" eol }
+        else { print "STATUS:NEEDS-ACTION" eol; print "PERCENT-COMPLETE:0" eol }
+        found = 1
+      }
+      print $0 eol; intodo = 0; next
+    }
+    buf = buf $0 "\n"; next
+  }
+  { print $0 eol }
+  END { if (!found) exit 3 }
+' "$file" > "$tmp" || { rc=$?; echo "task not found" >&2; exit $rc; }
+chmod --reference="$file" "$tmp" 2>/dev/null || true
+mv "$tmp" "$file"
+trap - EXIT
+
+if (( window )); then
+  setsid -f flatpak run "$app" >/dev/null 2>&1 || true
+elif (( running )); then
+  # It was only running in the background: bring it back there, windowless.
+  setsid -f flatpak run "$app" --gapplication-service >/dev/null 2>&1 || true
+fi

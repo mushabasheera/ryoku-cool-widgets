@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+# Prints every Errands task as JSON for the widget. Read only.
+import json, os, glob
+
+base = os.path.expanduser("~/.var/app/io.github.mrvladus.List/data/errands/calendars")
+
+def unfold(text):
+    out = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if line[:1] in (" ", "\t") and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+def unescape(v):
+    return v.replace("\\n", " ").replace("\\N", " ").replace("\\,", ",").replace(r"\;", ";").replace("\\\\", "\\")
+
+def prop(line):
+    if ":" not in line:
+        return None, None
+    k, v = line.split(":", 1)
+    return k.split(";", 1)[0].upper(), v
+
+lists, tasks = [], []
+for path in sorted(glob.glob(os.path.join(base, "*.ics"))):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            lines = unfold(fh.read())
+    except OSError:
+        continue
+    cal = {"file": path, "uid": os.path.splitext(os.path.basename(path))[0], "name": "", "color": "", "deleted": False}
+    cur, depth = None, 0
+    for line in lines:
+        k, v = prop(line)
+        if k is None:
+            continue
+        if k == "BEGIN":
+            if v == "VTODO" and cur is None:
+                cur = {"uid": "", "text": "", "done": False, "deleted": False, "parent": "",
+                       "created": "", "priority": 0, "file": path}
+                depth = 0
+            elif cur is not None:
+                depth += 1
+            continue
+        if k == "END":
+            if cur is not None and depth > 0:
+                depth -= 1
+            elif cur is not None and v == "VTODO":
+                tasks.append(cur)
+                cur = None
+            continue
+        if cur is not None and depth > 0:
+            continue  # inside a VALARM etc.
+        if cur is None:
+            if k == "UID": cal["uid"] = v.strip()
+            elif k == "X-WR-CALNAME": cal["name"] = unescape(v)
+            elif k == "X-APPLE-CALENDAR-COLOR": cal["color"] = v
+            elif k == "X-ERRANDS-DELETED": cal["deleted"] = v.strip() == "1"
+            continue
+        if k == "UID": cur["uid"] = v.strip()
+        elif k == "SUMMARY": cur["text"] = unescape(v)
+        elif k == "STATUS": cur["done"] = cur["done"] or v.strip().upper() == "COMPLETED"
+        elif k == "COMPLETED": cur["done"] = True
+        elif k == "PERCENT-COMPLETE": cur["done"] = cur["done"] or v.strip() == "100"
+        elif k == "X-ERRANDS-DELETED": cur["deleted"] = v.strip() == "1"
+        elif k == "RELATED-TO": cur["parent"] = v.strip()
+        elif k == "CREATED": cur["created"] = v.strip()
+        elif k == "PRIORITY":
+            try: cur["priority"] = int(v)
+            except ValueError: pass
+    if not cal["deleted"]:
+        lists.append(cal)
+
+live = {c["file"]: c for c in lists}
+out = []
+for t in tasks:
+    c = live.get(t["file"])
+    if c is None or t["deleted"] or not t["uid"]:
+        continue
+    t["list"] = c["name"]
+    t["listUid"] = c["uid"]
+    t["color"] = c["color"]
+    out.append(t)
+print(json.dumps({"lists": [{"uid": c["uid"], "name": c["name"], "color": c["color"]} for c in lists], "tasks": out}, ensure_ascii=False))

@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# Lists calendar events from evolution-data-server's local calendars (what GNOME
+# Calendar writes) between 45 days back and 75 days ahead, recurrences expanded.
+# Read only. Prints JSON: {"events": [{"title","start","end","allDay","color"}]}
+import glob, json, os, re
+from datetime import date, datetime, time, timedelta, timezone
+
+try:
+    from dateutil.rrule import rrulestr
+except ImportError:
+    rrulestr = None
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    ZoneInfo = None
+
+DATA = os.path.expanduser("~/.local/share/evolution/calendar")
+SOURCES = os.path.expanduser("~/.config/evolution/sources")
+LOCAL = datetime.now().astimezone().tzinfo
+lo = datetime.now(LOCAL) - timedelta(days=45)
+hi = datetime.now(LOCAL) + timedelta(days=75)
+
+def colors():
+    out = {}
+    for f in glob.glob(os.path.join(SOURCES, "*.source")):
+        uid = os.path.basename(f)[:-7]
+        try:
+            m = re.search(r"^\[Calendar\][^\[]*?^Color=(#[0-9a-fA-F]{6})", open(f).read(), re.M | re.S)
+        except OSError:
+            continue
+        if m:
+            out[uid] = m.group(1)
+    return out
+
+def unfold(text):
+    out = []
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if line[:1] in (" ", "\t") and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+def parse_dt(key, value):
+    params = dict(p.split("=", 1) for p in key.split(";")[1:] if "=" in p)
+    v = value.strip()
+    if params.get("VALUE") == "DATE" or re.fullmatch(r"\d{8}", v):
+        d = datetime.strptime(v[:8], "%Y%m%d").date()
+        return datetime.combine(d, time(0), LOCAL), True
+    if v.endswith("Z"):
+        return datetime.strptime(v, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(LOCAL), False
+    dt = datetime.strptime(v[:15], "%Y%m%dT%H%M%S")
+    tz = LOCAL
+    if params.get("TZID") and ZoneInfo:
+        try:
+            tz = ZoneInfo(params["TZID"])
+        except Exception:
+            pass
+    return dt.replace(tzinfo=tz).astimezone(LOCAL), False
+
+events = []
+palette = colors()
+for path in glob.glob(os.path.join(DATA, "*", "calendar.ics")):
+    color = palette.get(os.path.basename(os.path.dirname(path)), "")
+    try:
+        lines = unfold(open(path, encoding="utf-8", errors="replace").read())
+    except OSError:
+        continue
+    cur, depth = None, 0
+    for line in lines:
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        name = key.split(";", 1)[0].upper()
+        if name == "BEGIN":
+            if value == "VEVENT" and cur is None:
+                cur, depth = {"exdates": []}, 0
+            elif cur is not None:
+                depth += 1
+            continue
+        if name == "END":
+            if cur is not None and depth:
+                depth -= 1
+            elif cur is not None and value == "VEVENT":
+                if "start" in cur and cur.get("status") != "CANCELLED":
+                    events.append((cur, color))
+                cur = None
+            continue
+        if cur is None or depth:
+            continue
+        if name == "SUMMARY":
+            cur["title"] = value.replace("\\,", ",").replace(r"\;", ";").replace("\\n", " ")
+        elif name == "DTSTART":
+            cur["start"], cur["allDay"] = parse_dt(key, value)
+        elif name == "DTEND":
+            cur["end"], _ = parse_dt(key, value)
+        elif name == "RRULE":
+            cur["rrule"] = value
+        elif name == "EXDATE":
+            for v in value.split(","):
+                cur["exdates"].append(parse_dt(key, v)[0])
+        elif name == "STATUS":
+            cur["status"] = value.strip().upper()
+        elif name == "RECURRENCE-ID":
+            cur["override"] = True
+
+out = []
+for ev, color in events:
+    start = ev["start"]
+    length = (ev["end"] - start) if "end" in ev else (timedelta(days=1) if ev["allDay"] else timedelta(hours=1))
+    starts = [start]
+    if ev.get("rrule") and rrulestr and not ev.get("override"):
+        try:
+            rule = rrulestr(ev["rrule"], dtstart=start)
+            starts = [s for s in rule.between(lo - length, hi, inc=True) if s not in ev["exdates"]]
+        except Exception:
+            pass
+    for s in starts:
+        if s + length < lo or s > hi:
+            continue
+        out.append({"title": ev.get("title", "(No title)"), "start": s.isoformat(),
+                    "end": (s + length).isoformat(), "allDay": ev["allDay"], "color": color})
+out.sort(key=lambda e: e["start"])
+print(json.dumps({"events": out, "store": os.path.isdir(DATA)}))

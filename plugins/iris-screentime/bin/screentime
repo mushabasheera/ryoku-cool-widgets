@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# Reads the day files the iRiS screen-time tracker keeps
+# ($XDG_STATE_HOME/quickshell/ryoku/inir/screentime/YYYY-MM-DD.json). Read only.
+# Prints JSON: {"on", "today": {"total","hourly"[24],"apps"[{name,id,seconds}]},
+#               "week": [{"date","label","total"}] (oldest first, today last)}
+import json, os
+from datetime import date, timedelta
+
+state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+DIR = os.path.join(state, "quickshell/ryoku/inir/screentime")
+
+def load(d):
+    try:
+        with open(os.path.join(DIR, d.isoformat() + ".json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+today = date.today()
+t = load(today)
+hourly = (list(t.get("hourly") or []) + [0] * 24)[:24]
+apps = [{"name": v.get("name") or k, "id": v.get("originalId") or k, "seconds": int(v.get("seconds") or 0)}
+        for k, v in (t.get("apps") or {}).items()]
+apps = [a for a in apps if a["seconds"] >= 60]
+apps.sort(key=lambda a: -a["seconds"])
+week = []
+for i in range(6, -1, -1):
+    d = today - timedelta(days=i)
+    day = t if i == 0 else load(d)
+    week.append({"date": d.isoformat(), "label": d.strftime("%a")[:1],
+                 "total": int(day.get("totalSeconds") or 0)})
+print(json.dumps({"on": os.path.isdir(DIR),
+                  "today": {"total": int(t.get("totalSeconds") or 0), "hourly": hourly, "apps": apps[:8]},
+                  "week": week}))

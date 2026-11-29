@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+# The apps you used most over the last 7 days, from the iRiS screen-time day files.
+# Read only. Prints JSON: {"apps": ["<app id>", ...]} (most used first).
+import json, os
+from datetime import date, timedelta
+
+state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+DIR = os.path.join(state, "quickshell/ryoku/inir/screentime")
+totals = {}
+for i in range(7):
+    d = date.today() - timedelta(days=i)
+    try:
+        with open(os.path.join(DIR, d.isoformat() + ".json")) as f:
+            apps = json.load(f).get("apps") or {}
+    except (OSError, ValueError):
+        continue
+    for k, v in apps.items():
+        app = v.get("originalId") or k
+        totals[app] = totals.get(app, 0) + int(v.get("seconds") or 0)
+print(json.dumps({"apps": [a for a, _ in sorted(totals.items(), key=lambda x: -x[1])][:24]}))

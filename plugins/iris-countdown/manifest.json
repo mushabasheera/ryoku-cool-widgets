@@ -1,0 +1,174 @@
+{
+  "id": "iris-countdown",
+  "name": "Countdown",
+  "version": "1.1.0",
+  "author": "mushabasheera <77835843+mushabasheera@users.noreply.github.com>",
+  "description": "iRiS-style countdown to your next Errands deadline or GNOME Calendar event.",
+  "license": "MIT",
+  "official": false,
+  "hosts": [
+    "desktopWidget"
+  ],
+  "entryPoints": {
+    "main": "service/Main.qml",
+    "content": "content/Widget.qml"
+  },
+  "files": [
+    "bin/due",
+    "bin/events",
+    "content/IrisFace.qml",
+    "content/GlassBackdrop.qml",
+    "content/FaceText.qml",
+    "content/Figure.qml",
+    "content/Glyph.qml",
+    "content/FaceHeader.qml"
+  ],
+  "capabilities": {
+    "densities": [
+      "compact",
+      "full"
+    ],
+    "colors": true
+  },
+  "defaults": {
+    "host": "desktopWidget",
+    "label": "Countdown",
+    "desktopWidget": {
+      "bg": "none"
+    }
+  },
+  "dependencies": {
+    "commands": [
+      "python3",
+      "flatpak"
+    ]
+  },
+  "metadata": {
+    "settings": [
+      {
+        "key": "monitor",
+        "type": "choice",
+        "label": "Show on",
+        "group": "Layout",
+        "default": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "All monitors"
+          },
+          {
+            "value": "1",
+            "label": "Monitor 1 (leftmost)"
+          },
+          {
+            "value": "2",
+            "label": "Monitor 2"
+          },
+          {
+            "value": "3",
+            "label": "Monitor 3"
+          }
+        ]
+      },
+      {
+        "key": "size",
+        "type": "choice",
+        "label": "Size",
+        "group": "Layout",
+        "default": "small",
+        "options": [
+          {
+            "value": "small",
+            "label": "Small"
+          },
+          {
+            "value": "medium",
+            "label": "Medium (with up next)"
+          }
+        ]
+      },
+      {
+        "key": "source",
+        "type": "choice",
+        "label": "Count down to",
+        "group": "Show",
+        "default": "both",
+        "options": [
+          {
+            "value": "both",
+            "label": "Errands + Calendar"
+          },
+          {
+            "value": "errands",
+            "label": "Errands deadlines"
+          },
+          {
+            "value": "calendar",
+            "label": "Calendar events"
+          }
+        ]
+      },
+      {
+        "key": "style",
+        "type": "choice",
+        "label": "Material",
+        "group": "Look",
+        "default": "glass",
+        "options": [
+          {
+            "value": "glass",
+            "label": "Glass"
+          },
+          {
+            "value": "clear",
+            "label": "Clear"
+          }
+        ]
+      },
+      {
+        "key": "tint",
+        "type": "choice",
+        "label": "Tint colour",
+        "group": "Look",
+        "default": "theme",
+        "options": [
+          {
+            "value": "theme",
+            "label": "Theme"
+          },
+          {
+            "value": "iris",
+            "label": "iRiS"
+          }
+        ]
+      },
+      {
+        "key": "plate",
+        "type": "slider",
+        "label": "Glass tint",
+        "group": "Look",
+        "default": 0.26,
+        "min": 0,
+        "max": 0.8,
+        "decimals": 2
+      },
+      {
+        "key": "radius",
+        "type": "slider",
+        "label": "Corners",
+        "group": "Look",
+        "default": 30,
+        "min": 0,
+        "max": 40,
+        "decimals": 0
+      },
+      {
+        "key": "blur",
+        "type": "toggle",
+        "label": "Blur behind",
+        "group": "Look",
+        "default": true
+      }
+    ]
+  }
+}
