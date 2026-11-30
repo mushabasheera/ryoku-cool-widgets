@@ -11,111 +11,114 @@ COMMON = {"monitor", "style", "tint", "plate", "radius", "blur"}
 NOTES = {
 "cool-clock": dict(
   what="An analog dial (ticks, numerals, hour and minute hands, a purple second hand) or a big digital clock.",
-  use=["**Click** → **GNOME Clocks** (alarms, timers, stopwatch, world clocks).",
-       "The second hand **sweeps** smoothly like a real watch. Prefer the classic tick-tick? Switch *Second hand motion* to *Tick*."],
-  data="The system clock. No internet, no drama.",
+  use=["Click it to open GNOME Clocks for alarms, timers, the stopwatch and world clocks.",
+       "The second hand sweeps like a real watch. If you miss the tick-tick, set *Second hand motion* to *Tick*."],
+  data="the system clock. It works offline.",
   needs="GNOME Clocks (`org.gnome.clocks`, Flatpak)."),
 "cool-weather": dict(
-  what="Current weather (temperature, condition, feels-like, high/low), the next few hours and 5 days.",
-  use=["**Click** → **GNOME Weather**.",
-       "The location comes from the city you added in GNOME Weather. Add yours there first, or enjoy the "
-       "*Add your city in GNOME Weather* message forever."],
-  data="[Open-Meteo](https://open-meteo.com) (free, no account). Refreshes every 15 minutes (adjustable); "
-       "offline, it keeps showing the last good forecast.",
+  what="Current weather (temperature, condition, feels-like, high and low), the next few hours and 5 days.",
+  use=["Click it to open GNOME Weather.",
+       "It uses the city you added in GNOME Weather. Until you add one, it shows "
+       "*Add your city in GNOME Weather* and nothing else."],
+  data="[Open-Meteo](https://open-meteo.com), free and without an account, every 15 minutes (you can change that). "
+       "When you're offline it keeps the last forecast it got.",
   needs="GNOME Weather (`org.gnome.Weather`, Flatpak) and an internet connection."),
 "cool-calendar": dict(
-  what="A month view with today circled, dots on days that have events, and your next event.",
-  use=["**Click** → **GNOME Calendar**.",
-       "**Scroll** over it → next / previous month. It snaps back to this month after 30 seconds.",
-       "*Large* size has ‹ › arrows too."],
-  data="Events saved by GNOME Calendar (`~/.local/share/evolution/calendar/`), checked every minute.",
-  needs="GNOME Calendar (`org.gnome.Calendar`) + `evolution-data-server` (so Calendar can actually save events) and `python-dateutil`."),
+  what="A month view with today circled, a dot on each day that has events, and your next event.",
+  use=["Click it to open GNOME Calendar.",
+       "Scroll over it to go to the next or previous month. After 30 seconds it jumps back to this month.",
+       "The *Large* size also has ‹ › arrows."],
+  data="the events GNOME Calendar saves in `~/.local/share/evolution/calendar/`, once a minute.",
+  needs="GNOME Calendar (`org.gnome.Calendar`), `evolution-data-server` (without it Calendar can't save events) and `python-dateutil`."),
 "cool-date": dict(
-  what="The weekday (purple), a big date, month and year, and a year-progress bar (\"Day 334\"). Time flies.",
-  use=["**Click** → **GNOME Calendar**."],
-  data="The system clock.",
+  what="The weekday in purple, a big date, the month and year, and a bar for how far into the year we are (\"Day 334\").",
+  use=["Click it to open GNOME Calendar."],
+  data="the system clock.",
   needs="GNOME Calendar."),
 "cool-tasks": dict(
-  what="Your **Errands** to-dos on the desktop, with a count of what's still open.",
-  use=["**Click the circle** next to a task → tick / untick. It **syncs straight to Errands**, and the other way "
-       "around too (changes in Errands show up in about 3 seconds).",
-       "**Click the list name** (\"All lists\") or scroll over it → pick which list to show (all of them or one).",
-       "**Click anywhere else** → open **Errands** to add or edit tasks.",
-       "**Scroll** the list when you have more tasks than self-control.",
-       "Heads-up: open tasks always sit on top, so the order shifts after you tick one."],
-  data="Errands' list files (`~/.var/app/io.github.mrvladus.List/data/errands/calendars/*.ics`). When you tick a task, "
-       "Errands is closed for a moment, the file is updated safely, and Errands comes back the way it was (window or background).",
+  what="Your Errands to-dos on the desktop, with a count of the ones still open.",
+  use=["Click the circle next to a task to tick or untick it. Errands gets the change straight away, and changes "
+       "you make in Errands show up here in about 3 seconds.",
+       "Click the list name (\"All lists\") or scroll over it to choose which list to show, or all of them.",
+       "Click anywhere else to open Errands, where you add and edit tasks.",
+       "Scroll the list when you have more tasks than self-control.",
+       "Open tasks always stay on top, so the order moves after you tick one."],
+  data="Errands' list files in `~/.var/app/io.github.mrvladus.List/data/errands/calendars/`. To tick a task it closes "
+       "Errands for a moment, edits the file, and starts Errands again the way it was running (window or background).",
   needs="Errands (`io.github.mrvladus.List`, Flatpak)."),
 "cool-controls": dict(
-  what="Quick toggles: Wi-Fi, Bluetooth, Game mode, Night light, plus a volume slider.",
-  use=["**Tap** a button → on / off.",
-       "**Hold** a button → its settings: Wi-Fi/Bluetooth → Ryoku Settings › Connections, "
-       "Game mode → Graphics & Power, Night light → Displays.",
-       "**Volume**: drag or scroll; tap the speaker to mute; hold it for the mixer (pavucontrol).",
-       "**Game mode** is Ryoku's real Game Mode (`ryoku-cmd-game-mode`): performance power profile, CPU deep idle off, "
-       "compositor eye candy (blur, animations) off. Only on AC power, because physics.",
-       "No *Focus / Do Not Disturb* button: Ryoku doesn't give plugins a way to flip it (yet)."],
+  what="Toggles for Wi-Fi, Bluetooth, Game mode and Night light, plus a volume slider.",
+  use=["Tap a button to turn it on or off.",
+       "Hold a button to open its page in Ryoku Settings: Connections for Wi-Fi and Bluetooth, Graphics & Power "
+       "for Game mode, Displays for Night light.",
+       "Drag or scroll the volume bar. Tap the speaker to mute, or hold it to open the mixer (pavucontrol).",
+       "Game mode runs Ryoku's own Game Mode (`ryoku-cmd-game-mode`): performance power profile, CPU deep idle off, "
+       "blur and animations off. It only works on AC power.",
+       "There's no Focus / Do Not Disturb button because Ryoku has no way for a plugin to switch it yet."],
   data="Ryoku's daemon (`ryoku-shell.sock`) for Wi-Fi and Night light, BlueZ for Bluetooth, PipeWire for volume.",
-  needs="Ryoku. Optional: `pavucontrol` (mixer)."),
+  needs="Ryoku. `pavucontrol` if you want the mixer."),
 "cool-uptime": dict(
-  what="How long your PC has been on (\"5h 20min\"), since when, and which day of the session this is.",
-  use=["**Click** → **Mission Center** (Task Manager energy: CPU, RAM, GPU, disks, processes)."],
+  what="How long your PC has been on (\"5h 20min\"), since when, and which day of the session it is.",
+  use=["Click it to open Mission Center, which shows CPU, RAM, GPU, disks and processes like a task manager."],
   data="`/proc/uptime`, every 30 seconds.",
   needs="Mission Center (`io.missioncenter.MissionCenter`, Flatpak)."),
 "cool-screentime": dict(
-  what="Today's screen time: total, an hourly chart, your top apps, and what's in front right now.",
-  use=["**Click** → flip pages: **Today** → **Top apps** (time per app) → **This week** (7 days + average). "
-       "Goes back to Today after 30 seconds, so you can't hide from it."],
-  data="The screen-time day files Ryoku's built-in tracker already keeps "
-       "(`~/.local/state/quickshell/ryoku/inir/screentime/`). Screen Time must be on in Ryoku.",
-  needs="Ryoku with Screen Time tracking on."),
+  what="Today's screen time: the total, an hourly chart, your top apps and the app you're in right now.",
+  use=["Click it to flip from *Today* to *Top apps* (time per app) to *This week* (7 days and the average). "
+       "After 30 seconds it goes back to *Today*, so there's no hiding."],
+  data="the screen-time day files that Ryoku's built-in tracker already writes to "
+       "`~/.local/state/quickshell/ryoku/inir/screentime/`.",
+  needs="Ryoku with Screen Time tracking turned on."),
 "cool-countdown": dict(
-  what="Counts down to the next thing: Errands tasks with a **due date** and GNOME Calendar events. Days for all-day stuff, "
-       "hours/minutes when it gets close; missed tasks turn *Overdue* (purple, judgemental).",
-  use=["**Scroll** → see the next item (snaps back to the nearest after 30 seconds).",
-       "**Click** → Errands (for a task) or GNOME Calendar (for an event).",
-       "*Medium* size adds an *Up next* list.",
-       "To feed it: give an Errands task a due date, or add an event in GNOME Calendar."],
-  data="Errands' files and GNOME's calendars, checked every minute.",
-  needs="Errands and/or GNOME Calendar."),
+  what="A countdown to whatever comes next: Errands tasks with a due date, or GNOME Calendar events. It counts days for "
+       "all-day things and hours or minutes when it gets close. A missed task turns purple and says *Overdue*.",
+  use=["Scroll to see the next item. After 30 seconds it goes back to the nearest one.",
+       "Click it to open Errands for a task, or GNOME Calendar for an event.",
+       "The *Medium* size adds an *Up next* list.",
+       "To give it something to count, set a due date on an Errands task or add an event in GNOME Calendar."],
+  data="Errands' files and GNOME's calendars, once a minute.",
+  needs="Errands, GNOME Calendar, or both."),
 "cool-pomodoro": dict(
-  what="A Pomodoro timer: focus → short break → (every few rounds) a long break, drawn as a ring "
-       "(purple while focusing, blue on breaks).",
-  use=["**Click** → start / pause. **Hold** → reset to round one.",
-       "*Medium* size gets reset / play / skip buttons and round dots.",
-       "When a phase ends: a **chime** + a notification. Changing *Chime* or *Chime volume* plays it once as a preview.",
-       "Set your own rhythm in the menu: *Focus*, *Short break*, *Long break*, *Rounds before long break*. 20/5? Go for it."],
-  data="Nothing. The timer lives in the plugin's service, so dragging the widget doesn't reset it.",
+  what="A Pomodoro timer drawn as a ring: focus, a short break, and a long break every few rounds. The ring is purple "
+       "while you focus and blue on breaks.",
+  use=["Click it to start or pause. Hold it to reset to round one.",
+       "The *Medium* size has reset, play and skip buttons and a dot for each round.",
+       "When a phase ends you get a chime and a notification. Changing *Chime* or *Chime volume* plays the sound once "
+       "so you can hear it.",
+       "*Focus*, *Short break*, *Long break* and *Rounds before long break* are all in the menu, so 20 and 5 works fine."],
+  data="nothing. The timer runs in the plugin's service, so dragging the widget doesn't reset it.",
   needs="`pw-play` (PipeWire) and `notify-send` (libnotify)."),
 "cool-nowplaying": dict(
-  what="What's playing: cover art, title, artist, progress, and prev / play-pause / next.",
-  use=["**Click the card** → bring the player window up.",
-       "**Scroll** → switch players when more than one is running.",
-       "Works with any MPRIS player: Spotify, YouTube / YouTube Music in a browser, mpv, VLC, and friends."],
-  data="MPRIS over D-Bus. Cover art only from what the player hands over (nothing is downloaded).",
-  needs="Nothing extra."),
+  what="What's playing: cover art, title, artist, progress, and previous, play/pause and next buttons.",
+  use=["Click the card to bring the player's window up.",
+       "Scroll to switch players when more than one is running.",
+       "Any MPRIS player works: Spotify, YouTube or YouTube Music in a browser, mpv, VLC and so on."],
+  data="MPRIS over D-Bus. Cover art comes from the player; the widget never downloads any.",
+  needs="nothing extra."),
 "cool-sysmon": dict(
-  what="Four rings: CPU, RAM, GPU and temperature. A ring turns purple above 80% / 80 °C (things are getting spicy).",
-  use=["**Click** → **Mission Center**.",
-       "Pick the GPU (*Busiest*, NVIDIA, AMD) and the temperature source (CPU/GPU) in the menu."],
-  data="`/proc` and `/sys` every 2 seconds. NVIDIA is read with `nvidia-smi` **only while the card is already awake**, "
-       "so a sleeping dGPU stays asleep.",
-  needs="Mission Center. Optional: `nvidia-smi` (NVIDIA driver) for NVIDIA GPUs."),
+  what="Four rings for CPU, RAM, GPU and temperature. A ring turns purple above 80% or 80 °C.",
+  use=["Click it to open Mission Center.",
+       "Choose the GPU (*Busiest*, NVIDIA or AMD) and the temperature source (CPU or GPU) in the menu."],
+  data="`/proc` and `/sys` every 2 seconds. It asks `nvidia-smi` about an NVIDIA card only while the card is already "
+       "awake, so a sleeping dGPU stays asleep.",
+  needs="Mission Center, and `nvidia-smi` (from the NVIDIA driver) for NVIDIA cards."),
 "cool-batteries": dict(
-  what="Battery levels for everything, lowest first: Bluetooth headsets / mice / keyboards / controllers, your laptop, "
-       "and a phone paired with Ryoku's Phone feature. Purple at 20% or less, a bolt while charging.",
-  use=["**Click** → Ryoku Settings › Connections (to pair Bluetooth devices)."],
-  data="UPower, plus KDE Connect status from the Ryoku shell (every minute).",
-  needs="Bluetooth devices that report battery, or a phone via Ryoku's Phone feature. No devices = a polite empty state."),
+  what="Battery levels, lowest first, for Bluetooth headsets, mice, keyboards and controllers, your laptop, and a phone "
+       "paired through Ryoku's Phone feature. A bar turns purple at 20% or less and gets a bolt while charging.",
+  use=["Click it to open Ryoku Settings › Connections, where you pair Bluetooth devices."],
+  data="UPower, plus the KDE Connect status from the Ryoku shell once a minute.",
+  needs="Bluetooth devices that report their battery, or a phone through Ryoku's Phone feature. With neither, it "
+        "shows a polite empty state."),
 "cool-launch": dict(
-  what="App icons, one click away: 8 (Medium) or 4 (Small).",
-  use=["**Click an icon** → open the app.",
-       "**Hold the widget** → a picker window: search, **click to tick**. Tick order = widget order (#1, #2, …), "
-       "changes apply instantly. *Use most used* goes back to auto mode. Close with *Done* or Esc.",
-       "Pick nothing and it shows the apps **you used most in the last 7 days**. It knows."],
-  data="Screen-time files (for auto mode) and the system app list. Your picks are saved in "
+  what="App icons you can click: 8 in *Medium*, 4 in *Small*.",
+  use=["Click an icon to open the app.",
+       "Hold the widget to open a picker. Search, then click apps to tick them; the order you tick them in is the order "
+       "on the widget (#1, #2, …), and changes show up right away. *Use most used* switches back to automatic. "
+       "Close it with *Done* or Esc.",
+       "If you pick nothing, it shows the apps you used most over the last 7 days."],
+  data="the screen-time files (for the automatic mode) and the system's app list. Your picks are saved in "
        "`~/.local/state/ryoku/plugins/cool-launch/pins.json`.",
-  needs="Nothing extra."),
+  needs="nothing extra."),
 }
 
 def fmt_default(s):
@@ -138,7 +141,7 @@ def fmt_values(s):
     return s["type"]
 
 out = ["# The widgets, one by one", "",
-       "Every widget: **drag** to move it, **right-click** for its settings. The settings every widget shares are "
+       "Drag any widget to move it and right-click it for its settings. The settings they all share are "
        "at the [end](#settings-every-widget-has).", "",
        "> Generated by `docs/gen.py` from each widget's `manifest.json`. Edit that, not this.", ""]
 out += ["| Widget | Id |", "|---|---|"]
@@ -150,11 +153,11 @@ out.append("")
 for pid in ORDER:
     m = json.load(open(f"plugins/{pid}/manifest.json")); n = NOTES[pid]
     out += [f"## {m['name']}", "", f"`{pid}` · version {m['version']}", "", n["what"], "",
-            "**How to use it**", ""] + [f"- {u}" for u in n["use"]] + ["",
-            f"**Reads:** {n['data']}", "", f"**Needs:** {n['needs']}", ""]
+            "#### How to use it", ""] + [f"- {u}" for u in n["use"]] + ["",
+            f"It reads {n['data']}", "", f"Needs: {n['needs']}", ""]
     own = [s for s in m["metadata"]["settings"] if s["key"] not in COMMON]
     if own:
-        out += ["**Its own settings**", "", "| Setting | Options | Default |", "|---|---|---|"]
+        out += ["#### Settings", "", "| Setting | Options | Default |", "|---|---|---|"]
         out += [f"| {s['label']} | {fmt_values(s)} | {fmt_default(s)} |" for s in own]
         out.append("")
     out += [f"Technical details: [plugins/{pid}/README.md](../plugins/{pid}/README.md)", ""]
@@ -162,14 +165,14 @@ for pid in ORDER:
 m = json.load(open("plugins/cool-clock/manifest.json"))
 common = [s for s in m["metadata"]["settings"] if s["key"] in COMMON]
 out += ["## Settings every widget has", "", "| Setting | Options | Default | What it does |", "|---|---|---|---|"]
-why = {"monitor": "Every monitor, or just one (counted from the left).",
-       "style": "*Glass* = a glass card; *Clear* = no card, just the content floating.",
-       "tint": "*Theme* = glass follows your Ryoku theme (like the QS Bar); *Midnight* = a neutral blue-black.",
-       "plate": "How thick the glass tint is (0 = see-through, 0.8 = solid).",
+why = {"monitor": "Show it on every monitor or on one (counted from the left).",
+       "style": "*Glass* puts it on a glass card; *Clear* drops the card.",
+       "tint": "*Theme* tints the glass with your Ryoku theme, like the QS Bar; *Midnight* uses a neutral blue-black.",
+       "plate": "How strong the tint is, from 0 (clear) to 0.8 (almost solid).",
        "radius": "Corner roundness.",
-       "blur": "Blur the wallpaper behind the glass (still-image wallpapers only)."}
+       "blur": "Blurs the wallpaper behind the glass. Only works with still-image wallpapers."}
 out += [f"| {s['label']} | {fmt_values(s)} | {fmt_default(s)} | {why[s['key']]} |" for s in common]
-out += ["", "Ryoku's own widget menu adds **Size/Opacity**, **Lock** (pin it in place), **Hide**, and **Colour** "
-        "(*Auto* = accent follows the theme; *Custom* = pick your own; this repo defaults to a blue/purple accent).", ""]
+out += ["", "Ryoku's own widget menu has the rest: Size/Opacity, Lock (keeps it in place), Hide, and Colour "
+        "(*Auto* follows the theme's accent, *Custom* lets you pick; this repo starts every widget on blue and purple).", ""]
 open("docs/widgets.md", "w").write("\n".join(out))
 print("wrote docs/widgets.md", sum(1 for _ in open("docs/widgets.md")), "lines")
